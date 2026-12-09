@@ -521,6 +521,8 @@ body:not(.inside) .steps{margin:6px 0;gap:8px;font-size:12px}
 #home #intuition .home-return:hover{background:#d3e5ed;color:#193f55}
 #intuition .choose-title{margin:5px 0 3px}
 @media(max-width:600px){#intuition .intuition-reading .read-img{width:125px}#intuition .intuition-reading{padding:8px;gap:6px}#home .intuition-actions .btn{font-size:13px;padding:5px 10px}}
+
+#tabs[hidden],#home .home-heading[hidden]{display:none!important}.spread .rcard{max-width:150px}.spread:has(.rcard:nth-child(5)) .rcard{width:clamp(80px,16%,140px)}@media(max-width:600px){.spread:has(.rcard:nth-child(5)) .rcard{width:calc((100% - 24px)/3)}}
 </style>
 <style>
 #intuition .intuition-reading{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 18px;text-align:center;margin:16px 0;}
@@ -641,7 +643,7 @@ const zones=[
 {title:'今日教師塔羅',intro:'每次抽牌皆重新隨機，作為當下反思提示，不預測事件。',data:daily,counts:[1,3],def:1,positions:{1:['今日提醒'],3:['今日焦點','需要留意的界線','今日可行行動']},lens:['今天有哪些具體工作需要留意？','哪些壓力可以減量或求助？','今天能完成哪個小行動？']},
 {title:'翻車魚教育時事',intro:'2016–2026 代表性教育議題，可補充新聞標題或事件。此區不是即時新聞服務。',data:banks[1],counts:[1,3,5],def:3,positions:{1:['議題反思'],3:['已知事實','不同利害關係人的需求','可行回應'],5:['事件與證據','學生觀點','家庭觀點','學校與制度','改善行動']},lens:['哪些是已查證事實，哪些仍是推測？','哪些群體的觀點或資源尚未被看見？','如何提出可驗證且兼顧權益的改善？']},
 {title:'老師不想當老師',intro:'2025–2026 教師職場困境。兼顧個人、組織及制度，不以牌卡決定離職。',data:banks[2],counts:[1,3,5],def:5,positions:{1:['當下最值得反思的方向'],3:['工作負荷','組織與制度支持','下一步'],5:['目前困境','制度與工作條件','個人需求與界線','可用支持與資源','職涯下一步']},lens:['哪些工作條件可以用實際紀錄確認？','哪些責任需要組織或制度共同承擔？','有哪些支持、協商或職涯選項可以評估？']},
-{title:'綜合教育抽牌',intro:'五大簡化主題，供教師及家長自由探索。',data:general,counts:[1,3,5],def:3,positions:{1:['反思方向'],3:['值得觀察的狀況','可能忽略的需求','可嘗試的支持'],5:['目前狀況','可能忽略的因素','需要的支持','成人調整方式','下一步行動']},lens:['有哪些實際觀察支持或不支持這個主題？','如何詢問孩子或成人的實際需求？','可以嘗試哪個具體支持？']}
+{title:'綜合教育抽牌',intro:'四個探索主題，供教師及家長自由探索。',data:general,counts:[1,3,5],def:3,positions:{1:['反思方向'],3:['值得觀察的狀況','可能忽略的需求','可嘗試的支持'],5:['目前狀況','可能忽略的因素','需要的支持','成人調整方式','下一步行動']},lens:['有哪些實際觀察支持或不支持這個主題？','如何詢問孩子或成人的實際需求？','可以嘗試哪個具體支持？']}
 ];
 function day(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())}const dailyCache=new Map();
 function randomInt(n){const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n}
@@ -725,17 +727,17 @@ window.addEventListener('hashchange',()=>activate(fromHash(),false));
 $('homeBack').onclick=()=>activate(-1);
 
 const accents=["#a87313", "#267da2", "#985578", "#6056a0"];
-const descs=["每日教學與心情反思", "從不同角度理解教育議題", "職場困境、支持與生涯探索", "五大主題與親師反思"];
+const descs=["每日教學與心情反思", "從不同角度理解教育議題", "職場困境、支持與生涯探索", "四個主題與親師反思"];
 const ROLES=['教師','家長','教育行政','其他教育工作者','一般使用者'];
 
 /* ---------- 四大抽牌專區（對話式引導、多輪追問） ---------- */
-const simpleTopics=[['孩子的學習',['如何支持孩子的學習？']],['情緒與人際',['如何理解情緒與人際需求？']],['教育與溝通',['如何改善教育現場的溝通？']],['大人的困境',['如何照顧自己並尋求支持？']],['自由探索',['此刻還有哪些值得理解的事？']]];
+const zoneTopics=[[["教學日常與班級經營", ["今天如何調整教學與班級秩序？"]], ["教師情緒與自我照顧", ["今天如何照顧自己的情緒與壓力？"]], ["今日挑戰與行動", ["今天最值得優先處理的挑戰是什麼？"]], ["自由探索", ["此刻我最想深入理解什麼？"]]], [["校園事件與教育現象", ["如何理解這起校園事件的事實與影響？"]], ["教育政策與制度", ["這項教育政策如何影響學生與教師？"]], ["社會期待與親師觀點", ["如何理解不同群體的期待並促進對話？"]], ["自由探索", ["此刻我最想深入理解什麼？"]]], [["工作壓力與職業倦怠", ["如何減輕工作壓力與職業倦怠？"]], ["行政負擔與職場關係", ["如何處理行政負擔並建立職場界線？"]], ["職涯選擇與教育初心", ["如何評估轉職或留下的條件與需求？"]], ["自由探索", ["此刻我最想深入理解什麼？"]]], [["學生學習與學習動機", ["如何支持孩子的學習與學習動機？"]], ["情緒管理與人際關係", ["如何陪伴孩子處理情緒與人際困難？"]], ["親師溝通與家庭教育", ["如何改善親師溝通與家庭支持？"]], ["自由探索", ["此刻我最想深入理解什麼？"]]]];
 function fishIcon(){return h('img',{class:'breath-fish',src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTI1IDIwIDMwIDVRMzkgOCA0MCAyMk0yNSA0NCAzMCA1OVEzOSA1NiA0MCA0MiIgZmlsbD0iIzg1YjhjYiIgc3Ryb2tlPSIjNDE2ZTg1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTUgMjUgNSAxOCA3IDQ1IDE2IDM5IiBmaWxsPSIjODViOGNiIiBzdHJva2U9IiM0MTZlODUiIHN0cm9rZS13aWR0aD0iMiIvPjxlbGxpcHNlIGN4PSIzMyIgY3k9IjMyIiByeD0iMjMiIHJ5PSIxOSIgZmlsbD0iI2I5ZGNlNiIgc3Ryb2tlPSIjNDE2ZTg1IiBzdHJva2Utd2lkdGg9IjIiLz48ZWxsaXBzZSBjeD0iMzMiIGN5PSIzNSIgcng9IjEzIiByeT0iMTEiIGZpbGw9IiNlNmYzZjQiLz48Y2lyY2xlIGN4PSI0NSIgY3k9IjI3IiByPSIzIiBmaWxsPSIjMjk0OTViIi8+PGVsbGlwc2UgY3g9IjQ1IiBjeT0iMzYiIHJ4PSI1IiByeT0iMyIgZmlsbD0iI2Y0YTZhNCIvPjxwYXRoIGQ9Ik01NCAzMXE1IDIgMCA0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0MTZlODUiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==',alt:''})}
 function fishButton(label,fn,cls='btn'){return h('button',{type:'button',class:cls,onclick:fn},fishIcon(),h('span',{text:label}))}
 function breatheGate(action){const dialog=h('dialog',{class:'breath-dialog','aria-label':'抽牌前的沉澱時間'}),num=h('div',{class:'breath-count',role:'status','aria-live':'polite',text:'3'}),go=fishButton('現在抽牌',()=>{dialog.close();action()});go.disabled=true;let n=3;const timer=setInterval(()=>{n--;num.textContent=n>0?String(n):'準備好了';if(n===0){clearInterval(timer);go.disabled=false;go.focus()}},1000);dialog.append(fishIcon(),h('h2',{text:'給自己三秒鐘'}),h('p',{class:'breath-line',text:'深呼吸三秒，準備好再抽牌。'}),num,h('div',{class:'breath-actions'},go,fishButton('返回',()=>dialog.close(),'btn ghost')));dialog.addEventListener('close',()=>{clearInterval(timer);dialog.remove()});document.body.append(dialog);dialog.showModal()}
 const resetDraws=[];
 function restartHome(){firstCard=null;resetDraws.forEach(fn=>fn());showIntuition();activate(-1);}
-function showIntuition(){const el=$('intuition');el.parentElement.classList.toggle('has-drawn',Boolean(firstCard));$('dailyMood').hidden=Boolean(firstCard);el.replaceChildren(h('h2',{text:'此刻的我｜想到就抽'}),h('p',{text:'不用先想問題。讓一張牌成為觀察自己感受與處境的起點。'}));if(firstCard){const [i,r]=firstCard,c=deck[i];el.append(h('div',{class:'read intuition-reading'},h('div',{class:'read-img'},addArt(null,i,r)),h('div',{class:'intuition-copy'},h('h3',{text:c[0]+'・'+(r?'逆位':'正位')}),h('p',{text:'此刻可以留意：'+c[r?3:2]+' '+c[5]+' 問問自己：這個提醒與我最近的感受有何關聯？我需要什麼支持？'}))));el.append(h('h3',{class:'choose-title',text:'選擇主題，深入抽牌'}),h('div',{class:'choose-zones'},zones.map((z,j)=>h('button',{type:'button',class:'choose-zone',onclick:()=>activate(j)},h('img',{src:homeArt[j],alt:''}),h('span',{text:z.title})))));}el.append(h('div',{class:'intuition-cta'},h('p',{class:'breath-prompt',text:'先深呼吸三秒，感受此刻的自己。準備好了，再按下抽牌。'}),h('div',{class:'intuition-actions'},firstCard?h('button',{type:'button',class:'btn home-return',onclick:restartHome,text:'回到首頁'}):null,fishButton(firstCard?'重新開始，抽一張新牌':'現在抽一張牌',()=>breatheGate(()=>{resetDraws.forEach(fn=>fn());firstCard=choose(1,true,null)[0];showIntuition()})))));}
+function showIntuition(){const el=$('intuition');el.parentElement.classList.toggle('has-drawn',Boolean(firstCard));$('dailyMood').hidden=Boolean(firstCard);$('tabs').hidden=Boolean(firstCard);$('tabs').previousElementSibling.hidden=Boolean(firstCard);el.replaceChildren(h('h2',{text:'此刻的我｜想到就抽'}),h('p',{text:'不用先想問題。讓一張牌成為觀察自己感受與處境的起點。'}));if(firstCard){const [i,r]=firstCard,c=deck[i];el.append(h('div',{class:'read intuition-reading'},h('div',{class:'read-img'},addArt(null,i,r)),h('div',{class:'intuition-copy'},h('h3',{text:c[0]+'・'+(r?'逆位':'正位')}),h('p',{text:'此刻可以留意：'+c[r?3:2]+' '+c[5]+' 問問自己：這個提醒與我最近的感受有何關聯？我需要什麼支持？'}))));el.append(h('h3',{class:'choose-title',text:'選擇主題，深入抽牌'}),h('div',{class:'choose-zones'},zones.map((z,j)=>h('button',{type:'button',class:'choose-zone',onclick:()=>activate(j)},h('img',{src:homeArt[j],alt:''}),h('span',{text:z.title})))));}el.append(h('div',{class:'intuition-cta'},h('p',{class:'breath-prompt',text:'先深呼吸三秒，感受此刻的自己。準備好了，再按下抽牌。'}),h('div',{class:'intuition-actions'},firstCard?h('button',{type:'button',class:'btn home-return',onclick:restartHome,text:'回到首頁'}):null,fishButton(firstCard?'重新開始，抽一張新牌':'現在抽一張牌',()=>breatheGate(()=>{resetDraws.forEach(fn=>fn());firstCard=choose(1,true,null)[0];showIntuition()})))));}
 showIntuition();
 
 const dailyTipsMajor=['今天試一件小小的新事，不必一次做到最好。','選一件手邊能完成的事，專心做十分鐘。','留三分鐘安靜聽聽自己的感受。','安排一件滋養自己的小事，例如好好吃飯。','為今天訂一條清楚且合理的界線。','向一位信任的人請教一個問題。','做選擇前，寫下自己真正重視的事。','選定一個目標，把第一步完成就好。','遇到不順時，先放慢語速再回應。','留十分鐘不看訊息，安靜整理思緒。','遇到變動時，分辨能掌握與不能掌握的事。','做決定前，先確認事實與雙方需求。','換一個角度看待今天卡住的事情。','整理一件不再需要的物品或習慣。','在工作與休息之間安排一段緩衝。','留意一個讓自己感到受限的習慣，試著調整。','若計畫被打亂，先處理最重要的一件事。','記下一件讓自己仍有希望的小事。','不確定時先確認資訊，不急著下結論。','和身邊的人分享一件值得開心的小事。','回顧一件經驗，寫下自己學到了什麼。','為完成的一件事給自己一點肯定。'];
@@ -744,7 +746,7 @@ function dailyTip(i){return i<22?dailyTipsMajor[i]:Object.values(dailyTipsMinor)
 function dailyMoodIndex(date){let seed=2166136261;for(const ch of 'sunfish-daily-v1:'+date){seed=Math.imul(seed^ch.charCodeAt(0),16777619)}seed^=seed>>>16;seed=Math.imul(seed,0x7feb352d);seed^=seed>>>15;seed=Math.imul(seed,0x846ca68b);seed^=seed>>>16;return (seed>>>0)%78;}
 function showDailyMood(){const el=$('dailyMood'),date=day(),i=dailyMoodIndex(date);el.replaceChildren(h('p',{class:'daily-date',text:date+'｜每日陪伴'}),h('h2',{text:'每日一牌・心情小語'}));const c=deck[i];el.append(h('div',{class:'daily-layout'},h('div',{class:'daily-art'},addArt(null,i,false)),h('div',{class:'daily-copy'},h('h3',{text:c[0]}),h('p',{class:'daily-quote',text:c[5]}),h('p',{class:'daily-tip',text:'小提醒｜'+dailyTip(i)}))));}
 showDailyMood();let dailyMoodDate=day();setInterval(()=>{if(day()!==dailyMoodDate){dailyMoodDate=day();showDailyMood()}},30000);
-zones.forEach((z,zi)=>{z.data=simpleTopics;z.counts=[1];z.def=1;
+zones.forEach((z,zi)=>{z.data=zoneTopics[zi];z.counts=[1,3,5];z.def=1;if(!z.positions[5])z.positions[5]=["當下處境","主要挑戰","內在需求","可用支持","今日行動"];
   const tab=h('button',{type:'button',class:'zcard',style:'--accent:'+accents[zi],onclick:()=>{if(!firstCard){$('intuition').scrollIntoView();toast('請先抽一張牌，看看此刻的自己');return}activate(zi)}},
     h('div',{class:'pic'},h('img',{src:homeArt[zi],alt:''})),
     h('div',{class:'txt'},h('strong',{text:z.title}),h('span',{class:'desc',text:descs[zi]}),h('span',{class:'go',text:'進入專區 →'})));
@@ -783,19 +785,19 @@ zones.forEach((z,zi)=>{z.data=simpleTopics;z.counts=[1];z.def=1;
   const count=seg('牌陣',z.counts.map(n=>n+' 張牌'),{value:z.counts.indexOf(z.def),onchange:sum});
   const revInp=h('input',{type:'checkbox',role:'switch'});revInp.checked=true;revInp.onchange=sum;
   const sw=h('label',{class:'switch'},revInp,h('span',{class:'track'}),h('span',{class:'tx',text:'包含逆位'}));
-  const setupEl=h('div',{class:'setup'},h('div',{class:'setup-role'},role.el),sw);
+  const setupEl=h('div',{class:'setup'},h('div',{class:'setup-role'},role.el),count.el,sw);
   const ctx=field('實際情境（選填，勿填個資）',1000,3,'例如：最近孩子在……的狀況，我觀察到……');
   panel.append(h('div',{class:'zlayout'},left,h('div',{class:'zside'},stepH,setupEl,more('補充實際情境（選填）',ctx.el))));
 
   const sumEl=h('span',{class:'sum'}),printBtn=btn('列印／儲存 PDF',()=>window.print(),'btn ghost');printBtn.hidden=true;
   function sum(){sumEl.textContent=z.counts[count.index]+' 張牌・'+(revInp.checked?'含逆位':'僅正位')}
   sum();
-  const drawBtn=fishButton('抽第二張牌，深入分析',()=>{},'btn lg');
+  const drawBtn=fishButton('依選定牌陣抽牌，深入分析',()=>{},'btn lg');
   panel.append(h('div',{class:'drawbar'},sumEl,h('div',{class:'acts'},printBtn,drawBtn)));
   const out=h('div',{'aria-live':'polite'});panel.append(out);
 
   let rounds=[];
-  resetDraws.push(()=>{rounds=[];out.replaceChildren();ownQ.value="";ctx.value="";printBtn.hidden=true;drawBtn.replaceChildren(fishIcon(),h("span",{text:"抽第二張牌，深入分析"}));});
+  resetDraws.push(()=>{rounds=[];out.replaceChildren();count.index=0;sum();ownQ.value="";ctx.value="";printBtn.hidden=true;drawBtn.replaceChildren(fishIcon(),h("span",{text:"依選定牌陣抽牌，深入分析"}));});
   const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   const cardName=([i,r])=>deck[i][0]+(r?'逆位':'正位');
   const cardMean=([i,r])=>deck[i][r?3:2];
@@ -840,7 +842,7 @@ zones.forEach((z,zi)=>{z.data=simpleTopics;z.counts=[1];z.def=1;
     /* 選用 AI 解讀（需後端服務） */
     const aiOk=privacy(),aiOut=h('div',{class:'aiout'});
     const payload={role:category,customRole:role.index===ROLES.length?who:undefined,zone:z.title,topic:t[0],question:q.slice(0,800),context:ctx.value.slice(0,1000),
-      cards:[...(firstCard?[firstCard]:[]),...picked].map(([i,r],j)=>({name:deck[i][0],orientation:r?'逆位':'正位',meaning:deck[i][r?3:2],position:firstCard&&j===0?'當下情緒與處境':'深入主題'})),
+      cards:[...(firstCard?[firstCard]:[]),...picked].map(([i,r],j)=>({name:deck[i][0],orientation:r?'逆位':'正位',meaning:deck[i][r?3:2],position:firstCard&&j===0?'當下情緒與處境':pos[j-(firstCard?1:0)]})),
       history:rounds.slice(0,-1).slice(-3).map(r=>({question:r.q.slice(0,400),cards:r.picked.map(cardName)}))};
     const aiBtn=btn('生成 AI 個人化方案',async()=>{
       if(!aiOk.c.checked){aiOut.textContent='請先確認匿名規範。';return}
